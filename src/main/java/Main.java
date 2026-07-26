@@ -1,16 +1,26 @@
 import repository.SisPescaRepository;
+import service.CooperadoService;
+import service.CriadouroService;
+import service.ManejoService;
+import service.RelatorioService;
 import ui.MenuConsole;
 
 public class Main {
     public static void main(String[] args) {
 
-        //inicializa o gerenciador de dados em memoria
+        // Inicializa o gerenciador de dados em memória
         SisPescaRepository repository = new SisPescaRepository();
 
-        //passa o repositorio para o controle de interface via ingeção de dependencia
-        MenuConsole menu = new MenuConsole(repository);
+        // Inicializa os serviços de negócio
+        CooperadoService cooperadoService = new CooperadoService(repository);
+        CriadouroService criadouroService = new CriadouroService(repository);
+        ManejoService manejoService = new ManejoService(repository);
+        RelatorioService relatorioService = new RelatorioService(repository);
 
-        //inicia o loop interativo do terminal
+        // Injeta os serviços no menu de interface do console
+        MenuConsole menu = new MenuConsole(cooperadoService, criadouroService, manejoService, relatorioService);
+
+        // Inicia o loop interativo do terminal
         menu.iniciar();
 
     }

@@ -2,18 +2,38 @@ package ui;
 
 import model.*;
 import repository.SisPescaRepository;
-import util.RelatorioProdutividade;
+import service.CooperadoService;
+import service.CriadouroService;
+import service.ManejoService;
+import service.RelatorioService;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 
 public class MenuConsole {
-    private SisPescaRepository repository;
-    private Scanner scanner;
+    private final CooperadoService cooperadoService;
+    private final CriadouroService criadouroService;
+    private final ManejoService manejoService;
+    private final RelatorioService relatorioService;
+    private final Scanner scanner;
 
     public MenuConsole(SisPescaRepository repository) {
-        this.repository = repository;
+        this(
+            new CooperadoService(repository),
+            new CriadouroService(repository),
+            new ManejoService(repository),
+            new RelatorioService(repository)
+        );
+    }
+
+    public MenuConsole(CooperadoService cooperadoService,
+                       CriadouroService criadouroService,
+                       ManejoService manejoService,
+                       RelatorioService relatorioService) {
+        this.cooperadoService = cooperadoService;
+        this.criadouroService = criadouroService;
+        this.manejoService = manejoService;
+        this.relatorioService = relatorioService;
         this.scanner = new Scanner(System.in);
     }
 
@@ -80,7 +100,7 @@ public class MenuConsole {
 
     private void listarCooperados() {
         System.out.println("\n--- Lista de Cooperados Cadastrados ---");
-        List<Cooperado> lista = repository.getCooperados();
+        List<Cooperado> lista = cooperadoService.listarTodos();
         if (lista.isEmpty()) {
             System.out.println("Nenhum cooperado cadastrado até o momento.");
             return;
@@ -97,7 +117,7 @@ public class MenuConsole {
         System.out.print("CPF: ");
         String cpf = scanner.nextLine();
 
-        if (repository.buscarCooperadoPorCpf(cpf) != null) {
+        if (cooperadoService.buscarPorCpf(cpf) != null) {
             System.out.println("Erro: Já existe um cooperado com este CPF.");
             return;
         }
@@ -105,8 +125,7 @@ public class MenuConsole {
         System.out.print("Nome da Propriedade: ");
         String propriedade = scanner.nextLine();
 
-        Cooperado novo = new Cooperado(nome, cpf, propriedade);
-        repository.salvarCooperado(novo);
+        cooperadoService.cadastrarCooperado(nome, cpf, propriedade);
         System.out.println("Cooperado cadastrado com sucesso!");
     }
 
@@ -137,7 +156,7 @@ public class MenuConsole {
 
     private void listarCriadouros() {
         System.out.println("\n--- Lista de Criadouros ---");
-        List<Criadouro> lista = repository.getCriadouros();
+        List<Criadouro> lista = criadouroService.listarTodos();
         if (lista.isEmpty()) {
             System.out.println("Nenhum criadouro cadastrado.");
             return;
@@ -154,7 +173,7 @@ public class MenuConsole {
         System.out.println("\n--- Cadastro de Criadouro ---");
         System.out.print("Digite o CPF do Cooperado dono deste criadouro: ");
         String cpf = scanner.nextLine();
-        Cooperado dono = repository.buscarCooperadoPorCpf(cpf);
+        Cooperado dono = cooperadoService.buscarPorCpf(cpf);
 
         if (dono == null) {
             System.out.println("Erro: Cooperado não cadastrado com esse CPF. Cadastre o cooperado primeiro!");
@@ -164,7 +183,7 @@ public class MenuConsole {
         System.out.print("Código identificador do Criadouro (ex: TR-01): ");
         String codigo = scanner.nextLine();
 
-        if (repository.buscarCriadouroPorCodigo(codigo) != null) {
+        if (criadouroService.buscarPorCodigo(codigo) != null) {
             System.out.println("Erro: Já existe um criadouro com esse código.");
             return;
         }
@@ -176,11 +195,7 @@ public class MenuConsole {
         System.out.print("Capacidade Máxima (m³ ou m²): ");
         double capacidade = Double.parseDouble(scanner.nextLine());
 
-        Criadouro criadouro = (tipo == 2)
-                ? new Viveiro(codigo, capacidade, especie, dono)
-                : new TanqueRede(codigo, capacidade, especie, dono);
-
-        repository.salvarCriadouro(criadouro);
+        criadouroService.cadastrarCriadouro(codigo, tipo, capacidade, especie, dono);
         System.out.println("Criadouro " + codigo + " associado ao cooperado " + dono.getNome() + " com sucesso!");
     }
 
@@ -215,7 +230,7 @@ public class MenuConsole {
         System.out.println("\n--- Povoamento / Registro de Lote ---");
         System.out.print("Informe o código do Criadouro: ");
         String codigo = scanner.nextLine();
-        Criadouro c = repository.buscarCriadouroPorCodigo(codigo);
+        Criadouro c = criadouroService.buscarPorCodigo(codigo);
 
         if (c == null) {
             System.out.println("Criadouro não encontrado!");
@@ -233,8 +248,7 @@ public class MenuConsole {
         System.out.print("Peso Inicial do Alevino (em kg, ex: 0.05): ");
         double pesoInicial = Double.parseDouble(scanner.nextLine());
 
-        LotePeixe novoLote = new LotePeixe(idLote, LocalDate.now(), qtd, c.getEspecieSuportada(), pesoInicial);
-        c.alocarLote(novoLote);
+        manejoService.povoarCriadouro(codigo, idLote, qtd, pesoInicial);
         System.out.println("Lote " + idLote + " povoado com sucesso no criadouro " + codigo + "!");
     }
 
@@ -242,7 +256,7 @@ public class MenuConsole {
         System.out.println("\n--- Registro de Biometria ---");
         System.out.print("Código do Criadouro: ");
         String codigo = scanner.nextLine();
-        Criadouro c = repository.buscarCriadouroPorCodigo(codigo);
+        Criadouro c = criadouroService.buscarPorCodigo(codigo);
 
         if (c == null || !c.estaOcupado()) {
             System.out.println("Criadouro não encontrado ou não possui lote ativo para medição.");
@@ -254,8 +268,7 @@ public class MenuConsole {
         System.out.print("Comprimento Médio Atual (em cm): ");
         double comp = Double.parseDouble(scanner.nextLine());
 
-        Biometria b = new Biometria(LocalDate.now(), peso, comp);
-        c.getLoteAtual().adicionarBiometria(b);
+        manejoService.registrarBiometria(codigo, peso, comp);
         System.out.println("Biometria registrada com sucesso!");
     }
 
@@ -263,7 +276,7 @@ public class MenuConsole {
         System.out.println("\n--- Registro de Consumo de Ração ---");
         System.out.print("Código do Criadouro: ");
         String codigo = scanner.nextLine();
-        Criadouro c = repository.buscarCriadouroPorCodigo(codigo);
+        Criadouro c = criadouroService.buscarPorCodigo(codigo);
 
         if (c == null || !c.estaOcupado()) {
             System.out.println("Criadouro não possui lote ativo para alimentar.");
@@ -277,8 +290,7 @@ public class MenuConsole {
         System.out.print("Custo por kg (R$): ");
         double custo = Double.parseDouble(scanner.nextLine());
 
-        Racao r = new Racao(tipo, qtd, custo);
-        c.getLoteAtual().adicionarAlimentacao(r);
+        manejoService.registrarAlimentacao(codigo, tipo, qtd, custo);
         System.out.println("Alimentação do lote computada!");
     }
 
@@ -293,23 +305,15 @@ public class MenuConsole {
         try {
             int escolha = Integer.parseInt(scanner.nextLine());
             if (escolha == 1) {
-                if (repository.getCriadouros().isEmpty()) {
+                if (!relatorioService.gerarRelatorioTodosCriadouros()) {
                     System.out.println("Nenhum criadouro cadastrado.");
-                    return;
-                }
-                for (Criadouro c : repository.getCriadouros()) {
-                    RelatorioProdutividade.gerarRelatorioCriadouro(c);
                 }
             } else if (escolha == 2) {
                 System.out.print("Digite o CPF do Cooperado: ");
                 String cpf = scanner.nextLine();
-                Cooperado coop = repository.buscarCooperadoPorCpf(cpf);
-                if (coop == null) {
+                if (!relatorioService.gerarRelatorioCooperado(cpf)) {
                     System.out.println("Cooperado não encontrado.");
-                    return;
                 }
-                // Emite o relatório filtrando os criadouros daquele cooperado específico
-                RelatorioProdutividade.gerarRelatorioCooperado(coop, repository.getCriadouros());
             } else {
                 System.out.println("Opção inválida.");
             }

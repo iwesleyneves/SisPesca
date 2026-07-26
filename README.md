@@ -24,11 +24,11 @@ O objetivo do sistema é simplificar a gestão operacional e a análise de desem
 
 ## 🏗️ Arquitetura do Sistema
 
-O projeto foi construído em Java seguindo princípios de Orientação a Objetos (abstração, herança, polimorfismo e desacoplamento via interfaces e repositórios em memória):
+O projeto foi construído em Java seguindo a arquitetura em camadas (Apresentação, Serviços, Persistência e Domínio) e princípios de Orientação a Objetos (abstração, herança, polimorfismo e desacoplamento via injeção de dependências):
 
 ```text
 src/main/java/
-├── Main.java                        # Ponto de entrada da aplicação (Dependency Injection)
+├── Main.java                        # Ponto de entrada da aplicação (Injeção de Dependências)
 ├── model/                           # Classes de domínio / Entidades
 │   ├── Criadouro.java               # Interface comum para estruturas de cultivo
 │   ├── TanqueRede.java              # Implementação da interface Criadouro
@@ -39,10 +39,15 @@ src/main/java/
 │   └── Racao.java                   # Registros de alimentação e custo
 ├── repository/                      # Camada de Persistência
 │   └── SisPescaRepository.java      # Armazenamento em memória (In-Memory Repository)
+├── service/                         # Camada de Regras de Negócio e Serviços
+│   ├── CooperadoService.java        # Gestão e validações de Cooperados
+│   ├── CriadouroService.java        # Gestão e criação de Tanques-Rede e Viveiros
+│   ├── ManejoService.java           # Gestão de Lotes, Biometria e Alimentação
+│   └── RelatorioService.java        # Orquestração de relatórios de produtividade
 ├── ui/                              # Camada de Apresentação
-│   └── MenuConsole.java             # Interface CLI interativa com submenus
-└── util/                            # Utilitários e Relatórios
-    └── RelatorioProdutividade.java   # Gerador de relatórios por Criadouro e Cooperado
+│   └── MenuConsole.java             # Interface CLI interativa (CLI / Terminal)
+└── util/                            # Utilitários e Formatação de Relatórios
+    └── RelatorioProdutividade.java   # Gerador visual dos relatórios por Criadouro e Cooperado
 ```
 
 ---
