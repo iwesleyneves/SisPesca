@@ -116,3 +116,12 @@ Escolha uma opção:
 3. **Povoar Criadouro:** Acesse a opção `3` -> `1` para registrar um novo Lote de Peixes em um criadouro livre.
 4. **Registrar Manejo:** Utilize as opções `3` -> `2` (Biometria) e `3` -> `3` (Ração) conforme o ciclo de crescimento dos peixes.
 5. **Consultar Produtividade:** Utilize a opção `4` para visualizar o status do criadouro ou a consolidação por cooperado com cálculo de FCA.
+
+---
+
+## 👥 Colaboradores
+
+- **Wesley Neves Batista** - [wesleyneves675@gmail.com](mailto:wesleyneves675@gmail.com)
+- **Ana Carolina Bomfim Bandeira** - [bbomfim.ana@gmail.com](mailto:bbomfim.ana@gmail.com)
+- **Breno Giovanni Batalha Frota** - [brenobr0409@gmail.com](mailto:brenobr0409@gmail.com)
+- **Marley Gabriel Alves Lemos** - [marlealves077@gmail.com](mailto:marlealves077@gmail.com)
