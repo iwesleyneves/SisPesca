@@ -62,13 +62,60 @@ classDiagram
         +getCooperados() List~Cooperado~
     }
 
+    %% Model Layer
+    class Criadouro {
+        <<interface>>
+        +getCodigo() String
+        +getCapacidade() double
+        +getEspecieSuportada() String
+        +alocarLote(LotePeixe lote) void
+        +estaOcupado() boolean
+        +getLoteAtual() LotePeixe
+        +desocupar() void
+        +getCooperado() Cooperado
+        +setCooperado(Cooperado cooperado) void
+    }
+    class TanqueRede {
+        -codigo: String
+        -capacidade: double
+        -especieSuportada: String
+        -loteAtual: LotePeixe
+        -cooperado: Cooperado
+    }
+    class Viveiro {
+    }
+    class Cooperado {
+        -nome: String
+        -cpf: String
+        -propriedade: String
+    }
+    class LotePeixe {
+        -idLote: String
+        -dataPovoamento: LocalDate
+        -quantidadeAlevinos: int
+        -especie: String
+        -pesoInicialAlevino: double
+        -historicoBiometria: List~Biometria~
+        -historicoAlimentacao: List~Racao~
+    }
+    class Biometria {
+        -data: LocalDate
+        -pesoMedio: double
+        -comprimentoMedio: double
+    }
+    class Racao {
+        -tipo: String
+        -qunatidadeKg: double
+        -custoPorKg: double
+    }
+
     %% Util
     class RelatorioProdutividade {
         +gerarRelatorioCriadouro(Criadouro criadouro)$ void
         +gerarRelatorioCooperado(Cooperado cooperado, List~Criadouro~ todosCriadouros)$ void
     }
 
-    %% Dependencies
+    %% Dependencies & Relationships
     Main ..> SisPescaRepository : instancia
     Main ..> CooperadoService : instancia
     Main ..> CriadouroService : instancia
@@ -85,7 +132,19 @@ classDiagram
     CriadouroService --> SisPescaRepository
     ManejoService --> SisPescaRepository
     RelatorioService --> SisPescaRepository
-    RelatorioService ..> RelatorioProdutividade
+
+    SisPescaRepository "1" o-- "0..*" Cooperado
+    SisPescaRepository "1" o-- "0..*" Criadouro
+
+    Criadouro <|.. TanqueRede : implementa
+    TanqueRede <|-- Viveiro : herda
+    TanqueRede --> Cooperado : proprietario
+    TanqueRede --> LotePeixe : lote ativo
+    LotePeixe "1" *-- "0..*" Biometria
+    LotePeixe "1" *-- "0..*" Racao
+
+    RelatorioProdutividade ..> Criadouro
+    RelatorioProdutividade ..> Cooperado
 ```
 
 ---
